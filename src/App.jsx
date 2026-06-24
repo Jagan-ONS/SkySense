@@ -1,7 +1,8 @@
+import { useState } from "react";
 import Header from "./components/Header";
 import SearchHistory from "./components/SearchHistory";
 import SearchSection from "./components/SearchSection";
-import WeatherContnet from "./components/WeatherContent";
+import WeatherContent from "./components/WeatherContent";
 
 const mockHistory = ["Pune", "Mumbai", "Delhi", "Bengaluru", "Hyderabad"];
 
@@ -53,13 +54,38 @@ const mockForecast = [
 
 
 function App() {
+    const [history , setHistory] = useState(mockHistory);
+    const [searchValue , setSearchValue] = useState("");
+
+    function handleSearch(){
+      if(searchValue.trim()){
+        setHistory(prev => [searchValue,...prev]);
+        setSearchValue("");
+      }
+    }
+    function handleRemove(city){
+      setHistory((prev) => prev.filter( (c) => c !== city ));
+    }
+
+    function handleClear(){
+      setHistory([]);
+    }
+
     return (
         <div className="weather-theme-clear min-h-screen px-4 py-6 md:px-6 md:py-10">
             <main className="mx-auto w-full max-w-5xl">
                 <Header/>
-                <SearchSection/>
-                <SearchHistory history = {mockHistory}/>
-                <WeatherContnet 
+                <SearchSection 
+                  searchValue = {searchValue}
+                  onSearchChange = {setSearchValue}
+                  onSearch = {handleSearch}
+                />
+                <SearchHistory 
+                  history = {history}
+                  onRemove = {handleRemove}
+                  onClear = {handleClear}
+                />
+                <WeatherContent 
                     isLoading = {false}
                     error = ""
                     weather = {mockWeather}
